@@ -1,0 +1,67 @@
+
+/* ===== EDIT-SINGLE-FILE-WEB · EDITOR UI (additive) ===== */
+#ed-toolbar{position:fixed;top:14px;right:14px;z-index:9999;display:none;flex-direction:column;gap:7px;background:rgba(13,15,36,.96);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 11px 9px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;direction:ltr;max-width:96vw;}
+#ed-toolbar.on{display:flex;}
+#ed-dragbar{height:6px;cursor:grab;display:flex;align-items:center;justify-content:center;margin:-2px -5px 2px;border-radius:12px 12px 0 0;user-select:none;}
+#ed-dragbar::before{content:'⠿ ⠿ ⠿';font-size:9px;color:rgba(255,255,255,.25);letter-spacing:3px;}
+#ed-dragbar:hover::before{color:rgba(255,255,255,.5);}
+#ed-dragbar:active{cursor:grabbing;}
+#ed-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+#ed-ctx{display:none;gap:7px;align-items:center;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);padding-top:8px;}
+.ed-ctx-lbl{font-size:13px;color:#9a9ba6;font-weight:700;}
+.ed-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#dfe0e6;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:700;cursor:pointer;transition:all .14s;white-space:nowrap;font-family:inherit;}
+.ed-btn:hover{background:rgba(98,170,191,.18);border-color:rgba(98,170,191,.5);color:#fff;}
+.ed-btn.primary{background:linear-gradient(135deg,#5f3698,#8f4fd7);border-color:rgba(143,79,215,.5);color:#fff;}
+.ed-btn.danger:hover{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5);color:#fff;}
+.ed-sep{width:1px;height:24px;background:rgba(255,255,255,.14);margin:0 3px;}
+.ed-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0;transition:transform .12s;}
+.ed-dot:hover{transform:scale(1.18);border-color:#fff;}
+.ed-dot.grad-dot{background:linear-gradient(135deg,#71b9c3,#549cbc,#2d70aa,#6556d0,#9c4ed7);}
+#ed-hint{position:fixed;bottom:24px;left:24px;z-index:9998;background:rgba(13,15,36,.92);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 16px;font-size:13px;color:#9a9ba6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:none;direction:ltr;max-width:46vw;}
+body.ed-on #ed-hint{display:block;}
+#ed-toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(12px);z-index:9999;background:rgba(143,79,215,.95);color:#fff;padding:11px 22px;border-radius:10px;font-size:15px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 12px 34px rgba(0,0,0,.5);direction:ltr;}
+#ed-toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+#ed-restore{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;gap:10px;align-items:center;background:rgba(13,15,36,.97);border:1px solid rgba(143,79,215,.5);border-radius:12px;padding:10px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#dfe0e6;direction:ltr;box-shadow:0 18px 50px rgba(0,0,0,.6);}
+#ed-guide-v{position:absolute;left:959px;top:0;width:2px;height:1080px;background:rgba(98,170,191,.85);z-index:9990;display:none;pointer-events:none;box-shadow:0 0 10px rgba(98,170,191,.7);}
+#ed-guide-h{position:absolute;top:539px;left:0;height:2px;width:1920px;background:rgba(98,170,191,.85);z-index:9990;display:none;pointer-events:none;box-shadow:0 0 10px rgba(98,170,191,.7);}
+body.ed-on .ed-hover{outline:1.5px dashed rgba(98,170,191,.6) !important;outline-offset:3px;cursor:move;}
+body.ed-on .ed-selected{outline:2px solid #8f4fd7 !important;outline-offset:3px;}
+[contenteditable=true]{cursor:text !important;outline:none !important;user-select:text !important;-webkit-user-select:text !important;}
+body.ed-on .ed-editing{outline:2px dashed #62aabf !important;outline-offset:3px;}
+.ed-img,.ed-blur,.ed-shape,.ed-textbox,.ed-clone{position:absolute;z-index:50;}
+.ed-img img{width:100%;height:100%;display:block;object-fit:cover;border-radius:6px;pointer-events:none;}
+.ed-blur{backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);background:rgba(20,22,48,.16);border-radius:10px;}
+.ed-blur.ed-opaque{background:#14163a !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:1px solid rgba(255,255,255,.06);}
+.ed-shape{background:#8f4fd7;border:2px solid #5f2fa0;border-radius:0;}
+#ed-shape-picker{position:fixed;display:none;flex-wrap:wrap;gap:6px;padding:10px;width:260px;background:rgba(13,15,36,.97);border:1px solid rgba(255,255,255,.14);border-radius:12px;z-index:10002;box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;direction:ltr;}
+#ed-shape-picker.on{display:flex;}
+.ed-sp-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#dfe0e6;border-radius:8px;padding:8px 6px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;width:72px;transition:all .12s;font-family:inherit;}
+.ed-sp-btn:hover{background:rgba(143,79,215,.25);border-color:rgba(143,79,215,.6);color:#fff;}
+.ed-sp-icon{font-size:22px;line-height:1;}
+.ed-sp-lbl{font-size:10px;opacity:.8;white-space:nowrap;}
+.ed-textbox{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-weight:900;font-size:40px;color:#fff;min-width:60px;line-height:1.1;}
+body.ed-on .ed-img,body.ed-on .ed-blur,body.ed-on .ed-shape,body.ed-on .ed-textbox,body.ed-on .ed-clone{cursor:move;}
+.ed-handle{position:absolute;z-index:60;width:16px;height:16px;border-radius:50%;background:#8f4fd7;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.ed-handle.se,.ed-handle.br{cursor:nwse-resize;right:-8px;bottom:-8px;}
+.ed-handle.nw{cursor:nwse-resize;left:-8px;top:-8px;}
+.ed-handle.ne{cursor:nesw-resize;right:-8px;top:-8px;}
+.ed-handle.sw{cursor:nesw-resize;left:-8px;bottom:-8px;}
+.ed-handle.n{cursor:ns-resize;left:calc(50% - 8px);top:-8px;}
+.ed-handle.s{cursor:ns-resize;left:calc(50% - 8px);bottom:-8px;}
+.ed-handle.w{cursor:ew-resize;left:-8px;top:calc(50% - 8px);}
+.ed-handle.e{cursor:ew-resize;right:-8px;top:calc(50% - 8px);}
+.ed-del{position:absolute;z-index:61;top:-15px;right:-15px;width:28px;height:28px;border-radius:50%;background:#ef4444;color:#fff;border:2px solid #fff;font-size:17px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+#ed-text-tb{position:fixed;z-index:10001;display:none;gap:4px;align-items:center;background:rgba(13,15,36,.97);border:1px solid rgba(143,79,215,.5);border-radius:8px;padding:5px 6px;box-shadow:0 8px 20px rgba(0,0,0,.5);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;direction:ltr;}
+#ed-text-tb.on{display:flex;}
+.ed-tt-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#dfe0e6;border-radius:6px;min-width:26px;padding:5px 8px;font-size:13px;font-weight:800;cursor:pointer;}
+.ed-tt-btn:hover{background:rgba(98,170,191,.22);border-color:rgba(98,170,191,.55);color:#fff;}
+.ed-tt-btn.active{background:linear-gradient(135deg,#5f3698,#8f4fd7);border-color:rgba(143,79,215,.6);color:#fff;}
+.ed-tt-select,.ed-tt-size{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#dfe0e6;border-radius:6px;padding:5px 6px;font-size:12px;font-family:inherit;}
+.ed-tt-size{width:52px;}
+.ed-color-picker{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-size:16px;transition:all .14s;flex-shrink:0;}
+.ed-color-picker:hover{background:rgba(98,170,191,.18);border-color:rgba(98,170,191,.5);}
+.ed-color-wheel{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:none;padding:0;}
+.ed-hex{width:78px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#dfe0e6;border-radius:6px;padding:5px 7px;font-size:12px;font-family:inherit;}
+.ed-opacity-slider{width:90px;accent-color:#8f4fd7;cursor:pointer;}
+#ed-mode-lbl{font-size:10px;color:#62aabf;white-space:nowrap;padding:0 4px;opacity:.85;}
+.ed-tt-sep{width:1px;height:18px;background:rgba(255,255,255,.14);margin:0 2px;}
