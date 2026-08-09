@@ -7,7 +7,8 @@ The editing engine is a copy of the `edit-single-file-web` skill's editor (`edit
 ## How it works
 
 - Nothing runs on any page automatically. The extension only touches a tab when you click its icon.
-- Clicking the icon injects the editor into the current tab and turns edit mode on. Clicking again (or pressing `E` on the page) toggles it off. The little "ON" badge on the icon shows the state.
+- Clicking the icon injects the editor into the current tab and turns edit mode on. Clicking again turns it off. So do the toolbar's ✖ Close button, the `E` key and `Esc`. The little "ON" badge on the icon shows the state.
+- **While edit mode is on the page is frozen**: its buttons, links, forms and scripts don't react, so you can click a button to select and move it instead of triggering it. Turn edit mode off and the page works normally again. Embedded frames (`iframe`) are switched off during editing for the same reason — clicking one selects the box around it.
 - If a page already has the editor built in (decks made with the skill), the extension detects it and just toggles it instead of adding a second copy.
 - The "⬇ Single file" button in the editor toolbar downloads the page as one HTML file with stylesheets and images embedded inside it.
 - The editor's own "💾 Save" button still works as before (saves the HTML without embedding outside resources).
@@ -19,13 +20,15 @@ The editing engine is a copy of the `edit-single-file-web` skill's editor (`edit
 3. Click **Load unpacked** and choose this folder (`editor-extension`)
 4. Pin the icon: click the puzzle-piece button in Chrome's toolbar, then the pin next to "Visual Page Editor"
 
-**For local files (file:// pages):** on `chrome://extensions`, click **Details** on Visual Page Editor and turn on **Allow access to file URLs**. Without this, the button does nothing on local HTML files.
+**For local files (file:// pages):** on `chrome://extensions`, click **Details** on Visual Page Editor and turn on **Allow access to file URLs**. Chrome hides local files from every extension until this is on, and nothing in the manifest can grant it. If you click the icon on a local file without it, the extension now opens `help.html`, which explains the setting and deep-links to it.
 
 ## Limitations (by design, to keep permissions minimal)
 
 - Images hosted on other websites that don't allow cross-site access can't be embedded. They stay as regular links in the saved file, so they still show while you're online.
 - On `file://` pages, linked-in local images can't be embedded either (Chrome blocks reading local files from scripts). Decks built by the skill are already self-contained, so this rarely matters.
 - Chrome system pages (`chrome://…`, the Web Store) and PDFs can't be edited. The badge shows ✕ if you try.
+- The page freeze can't reach inside an `iframe` (a separate page), so frames are made click-through while editing instead.
+- Freezing catches clicks, double-clicks, form submits and Enter/Space. A page that acts on `mouseup` alone (rare) could still react.
 
 ## Updating the editor engine
 

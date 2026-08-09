@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Page Editor — edit files on your computer</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65; max-width: 640px; margin: 0 auto; padding: 56px 24px 80px;
+    color: #1a1a22; background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e4e4ea; background: #14141b; }
+    .card { background: #1d1d27; border-color: #33333f; }
+    code { background: rgba(255,255,255,.1); }
+    .quiet { border-top-color: #33333f; }
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 34px 0 6px; }
+  .sub { color: #8a8a95; margin: 0 0 28px; }
+  ol { padding-left: 20px; }
+  li { margin: 11px 0; }
+  .card { border: 1px solid #e6e6ee; border-radius: 12px; padding: 20px 22px; background: #faf9fd; margin: 24px 0; }
+  code { background: rgba(128,128,128,.16); padding: 2px 7px; border-radius: 5px; font-size: .9em; word-break: break-all; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 10px;
+    padding: 12px 20px; color: #fff; background: linear-gradient(135deg, #5f3698, #8f4fd7);
+  }
+  button.ghost { background: none; color: inherit; border: 1px solid rgba(128,128,128,.4); }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .45; cursor: default; filter: none; }
+  .hint { font-size: .9rem; color: #8a8a95; }
+  #status { font-size: .9rem; font-weight: 600; color: #7a3fc0; }
+  #note { margin-top: 14px; }
+  [hidden] { display: none !important; }
+  .quiet { margin-top: 46px; padding-top: 22px; border-top: 1px solid #e6e6ee; }
+</style>
+</head>
+<body>
+
+<h1>Turn on editing for files on your computer</h1>
+<p class="sub">Visual Page Editor can edit HTML files saved on your own machine —
+Chrome just needs your permission first. It is one switch, and you only do it once.</p>
+
+<div class="card">
+  <div class="btns">
+    <button id="open">Open this extension's settings</button>
+    <button id="copy" class="ghost">Copy the address</button>
+    <span id="status" role="status"></span>
+  </div>
+  <p class="hint" style="margin:14px 0 0">Or paste this into a new tab:<br>
+  <code id="url">chrome://extensions</code></p>
+  <p class="hint" id="note" hidden></p>
+</div>
+
+<p>Either way you land on <b>Visual Page Editor's own settings page</b> — the one
+with the extension's name and description at the top. It is not the main list of
+all your extensions, and the switch does not appear there. If you end up on the
+list, click <b>Details</b> on Visual Page Editor first.</p>
+
+<ol>
+  <li>On that page, scroll down to <b>Allow access to file URLs</b>.</li>
+  <li>Switch it <b>on</b>.</li>
+  <li>Go back to your local page and <b>reload it</b> (Cmd&nbsp;+&nbsp;R).</li>
+  <li>Click the Visual Page Editor icon again — it will work now.</li>
+</ol>
+
+<p class="hint">Why Chrome asks: an extension that can read local files can read
+anything on your disk that you open in the browser. Visual Page Editor only uses
+it to put the editing toolbar on the page you are looking at. Nothing is uploaded
+or sent anywhere.</p>
+
+<div class="quiet">
+  <h2>Pages that stay off-limits</h2>
+  <p class="hint">This switch won't help on a few pages Chrome protects from all
+  extensions, no matter the settings: Chrome's own pages
+  (<code>chrome://settings</code>, New Tab, Extensions), the Chrome Web Store, PDFs
+  and <code>view-source:</code>. Any normal web page or local HTML file is fine.</p>
+</div>
+
+<script src="help.js"></script>
+</body>
+</html>

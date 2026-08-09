@@ -1205,7 +1205,7 @@
   }
 
   var hint=document.createElement('div'); hint.id='ed-hint';
-  hint.innerHTML='Click = select · Drag = move (Alt = no snap) · Double-click = edit text · Arrows = nudge (Shift=10) · Cmd+C/V = copy/paste · Cmd+S = save';
+  hint.innerHTML='<b>Page frozen while editing</b> — buttons and links won\'t fire. Exit with the toolbar button, ✖ Close, E or Esc.<br>Click = select · Drag = move (Alt = no snap) · Double-click = edit text · Arrows = nudge (Shift=10) · Cmd+C/V = copy/paste · Cmd+S = save';
   document.body.appendChild(hint);
 
   toast_el=document.createElement('div'); toast_el.id='ed-toast'; document.body.appendChild(toast_el);
@@ -1221,9 +1221,22 @@
     edOn=on; document.body.classList.toggle('ed-on',on);
     tb.classList.toggle('on',on);
     hideGuides();
-    if(!on){ deselect(); toast(''); }
-    else toast('Edit mode on');
+    if(!on){ deselect(); spEl.classList.remove('on'); toast(''); }
+    else toast('Edit mode on — the page is frozen');
   }
+
+  /* ---------- outside control (browser toolbar button) ----------
+     Two doors, because the extension may be talking to us from a different
+     JavaScript world than the one this script runs in:
+       · window.__esfwSetEdit  - direct call, same world
+       · the 'esfw:toggle' DOM event - crosses worlds, since the DOM is shared
+     Both beat the old trick of faking an "e" keypress, which any page script
+     could swallow. */
+  window.__esfwSetEdit=function(on){ setEdit(on===undefined?!edOn:!!on); return edOn; };
+  document.addEventListener('esfw:toggle',function(e){
+    var d=e&&e.detail;
+    setEdit(d&&typeof d.on==='boolean' ? d.on : !edOn);
+  });
 
   /* ---------- hover outline ---------- */
   document.addEventListener('mouseover',function(e){ if(!edOn) return; var el=eligible(e.target);
@@ -1231,9 +1244,54 @@
     if(el && el!==selected) el.classList.add('ed-hover'); });
   document.addEventListener('mouseout',function(e){ if(!edOn) return; var el=eligible(e.target); if(el) el.classList.remove('ed-hover'); });
 
-  /* ---------- bind ---------- */
-  deck.addEventListener('mousedown',onDown);
-  deck.addEventListener('dblclick',onDbl);
+  /* ---------- page freeze ----------
+     While edit mode is on the page has to behave like a static mock-up: its
+     own buttons, links, menus and scripts must not react, otherwise you can't
+     click a button to select it without also triggering it.
+
+     Dropping pointer-events on everything is not an option - the editor needs
+     to know WHICH element you clicked. So instead we catch each interaction
+     event in the CAPTURE phase at window level (the very first stop an event
+     makes, before any page handler sees it), run the editor's own logic, then
+     stop the event dead with stopPropagation() + preventDefault().
+
+     Exempt: our own toolbars, resize handles and delete buttons.
+     Not frozen on purpose: mousemove / mouseup (the editor's own drag needs
+     them to reach its window listeners), scrolling, and hover styling. */
+  var ED_UI='#ed-toolbar,#ed-hint,#ed-toast,#ed-restore,#ed-text-tb,#ed-shape-picker';
+  function inEditorUI(t){
+    if(!t||!t.closest) return false;
+    if(t.closest(ED_UI)) return true;
+    return !!(t.classList&&(t.classList.contains('ed-runtime')||t.classList.contains('ed-handle')||t.classList.contains('ed-del')));
+  }
+  /* run our own handler first (if any), then swallow the event */
+  function shield(type,handler,killDefault){
+    window.addEventListener(type,function(e){
+      if(!edOn) return;                 /* edit mode off: the page works normally */
+      if(inEditorUI(e.target)) return;  /* our own UI stays clickable */
+      if(handler) handler(e);
+      if(killDefault) e.preventDefault();
+      e.stopPropagation();
+    },true);
+  }
+  /* pointerdown is only silenced, never preventDefault()-ed: cancelling it
+     would also cancel the mousedown that the editor's drag relies on */
+  shield('pointerdown',null,false);
+  shield('mousedown',function(e){ spEl.classList.remove('on'); onDown(e); },false);
+  shield('dblclick',onDbl,false);
+  shield('click',null,true);      /* links, buttons, checkboxes, <details>… */
+  shield('auxclick',null,true);   /* middle-click "open in new tab" */
+  shield('submit',null,true);     /* forms */
+  /* Enter / Space activate whatever has keyboard focus - block those two keys
+     only, so every editor hotkey still gets through to its own handler */
+  window.addEventListener('keydown',function(e){
+    if(!edOn) return;
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    var ae=document.activeElement;
+    if(ae&&(ae.isContentEditable||['INPUT','TEXTAREA','SELECT'].indexOf(ae.tagName)>-1)) return;
+    if(inEditorUI(e.target)||inEditorUI(ae)) return;
+    e.preventDefault(); e.stopPropagation();
+  },true);
 
   document.addEventListener('keydown',function(e){
     var ae=document.activeElement;
@@ -1275,7 +1333,11 @@
       if(editing){
         if(editState && editState.el){ editState.cancelled=true; editState.el.innerHTML=editState.orig; if(undoStack.length) undoStack.pop(); editState.el.blur(); }
         else document.activeElement.blur();
-      } else if(!inPlainField) deselect();
+      } else if(!inPlainField){
+        /* Escape = step back: drop the selection first, then leave edit mode
+           entirely - so there is always a keyboard way out of the frozen page */
+        if(selected) deselect(); else setEdit(false);
+      }
     }
   },true);
 
